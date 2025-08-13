@@ -1,0 +1,79 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-error.log*
+yarn-debug.log*
+
+# Environment variables - NEVER commit these!
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+
+# Uploads directory (contains user data)
+uploads/
+uploads/*.csv
+uploads/*.xlsx
+uploads/*.json
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Testing
+coverage/
+.nyc_output/
+*.lcov
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Google Cloud files (contain project-specific info)
+.gcloudignore
+app.yaml
+cloudbuild.yaml
+deploy.sh
+
+# Backup files
+*.backup
+*.bak
+*.tmp
+
+# Docker files (optional - you may want to include Dockerfile)
+Dockerfile.backup
+
+# Cache
+.cache/
+.parcel-cache/
+.next/
+
+# Debug
+debug.log
+
+# Production config (may contain sensitive defaults)
+config/production.js
+
+# Package lock files (optional - you may want to include these)
+# package-lock.json
+# yarn.lock

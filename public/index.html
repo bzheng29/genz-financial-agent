@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gen Z Financial Agent - Your Personal Finance Buddy</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="stylesheet" href="/css/advisor-styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="logo">💰</span>
+                <span class="brand-text">FinanceGPT</span>
+            </div>
+            <div class="nav-status">
+                <button class="debug-toggle" id="debugToggle" title="Toggle Debug Mode">
+                    🐛 Debug
+                </button>
+                <span class="status-indicator" id="connectionStatus"></span>
+                <span class="status-text">Not Connected</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Progress Bar -->
+        <div class="progress-container" id="progressContainer" style="display: none;">
+            <div class="progress-steps">
+                <div class="step active" data-step="upload">
+                    <div class="step-icon">📤</div>
+                    <div class="step-label">Upload</div>
+                </div>
+                <div class="step" data-step="analyze">
+                    <div class="step-icon">🔍</div>
+                    <div class="step-label">Analyze</div>
+                </div>
+                <div class="step" data-step="profile">
+                    <div class="step-icon">👤</div>
+                    <div class="step-label">Profile</div>
+                </div>
+                <div class="step" data-step="budget">
+                    <div class="step-icon">📊</div>
+                    <div class="step-label">Budget</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <section id="uploadSection" class="section active">
+            <div class="section-header">
+                <h1 class="title">Welcome to Your Financial Journey</h1>
+                <p class="subtitle">Let's understand your spending and create a personalized budget</p>
+            </div>
+
+            <div class="upload-grid">
+                <!-- File Upload Card -->
+                <div class="upload-card" onclick="document.getElementById('fileInput').click()">
+                    <div class="card-icon">📁</div>
+                    <h3>Upload Transaction File</h3>
+                    <p>JSON, CSV, or Excel files</p>
+                    <div class="upload-hint">Click or drag file here</div>
+                    <input type="file" id="fileInput" accept=".json,.csv,.xlsx" style="display: none;">
+                </div>
+
+                <!-- Demo Data Card -->
+                <div class="upload-card" onclick="loadDemoData()">
+                    <div class="card-icon">🎮</div>
+                    <h3>Try with Demo Data</h3>
+                    <p>Explore features instantly</p>
+                    <div class="upload-hint">348 sample transactions</div>
+                </div>
+
+                <!-- Bank Connect Card -->
+                <div class="upload-card disabled">
+                    <div class="card-icon">🏦</div>
+                    <h3>Connect Bank</h3>
+                    <p>Coming Soon</p>
+                    <div class="upload-hint">Secure bank integration</div>
+                </div>
+
+                <!-- Manual Entry Card -->
+                <div class="upload-card disabled">
+                    <div class="card-icon">✍️</div>
+                    <h3>Manual Entry</h3>
+                    <p>Coming Soon</p>
+                    <div class="upload-hint">Add transactions manually</div>
+                </div>
+            </div>
+
+            <div class="privacy-notice">
+                <div class="notice-icon">🔒</div>
+                <div class="notice-content">
+                    <h4>Your Privacy Matters</h4>
+                    <ul>
+                        <li>Data processed locally on your device</li>
+                        <li>AI analysis uses secure API</li>
+                        <li>We never store your financial data</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing Section -->
+        <section id="processingSection" class="section" style="display: none;">
+            <div class="processing-container">
+                <div class="processing-animation">
+                    <div class="spinner"></div>
+                </div>
+                <h2 id="processingTitle">Analyzing Your Data</h2>
+                <p id="processingSubtitle">This won't take long...</p>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="processing-steps" id="processingSteps">
+                    <!-- Steps will be added dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Profile Section -->
+        <section id="profileSection" class="section" style="display: none;">
+            <div class="profile-header">
+                <h1>Your Financial Profile</h1>
+                <p>Here's what we learned about your finances</p>
+            </div>
+
+            <div class="profile-grid">
+                <!-- Cash Flow Card -->
+                <div class="profile-card">
+                    <h3>Monthly Cash Flow</h3>
+                    <div class="metric-grid">
+                        <div class="metric">
+                            <span class="metric-label">Income</span>
+                            <span class="metric-value" id="profileIncome">¥0</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Expenses</span>
+                            <span class="metric-value" id="profileExpenses">¥0</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Net</span>
+                            <span class="metric-value" id="profileNet">¥0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personality Card -->
+                <div class="profile-card">
+                    <h3>Spending Personality</h3>
+                    <div class="personality-display">
+                        <div class="personality-icon" id="personalityIcon">🎭</div>
+                        <div class="personality-type" id="personalityType">Unknown</div>
+                        <div class="personality-desc" id="personalityDesc">Analyzing...</div>
+                    </div>
+                </div>
+
+                <!-- Top Categories Card -->
+                <div class="profile-card">
+                    <h3>Top Spending Areas</h3>
+                    <div class="category-list" id="topCategories">
+                        <!-- Categories will be added dynamically -->
+                    </div>
+                </div>
+
+                <!-- Insights Card -->
+                <div class="profile-card">
+                    <h3>Key Insights</h3>
+                    <div class="insights-list" id="keyInsights">
+                        <!-- Insights will be added dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="proceedToBudget()">
+                    Create My Budget →
+                </button>
+            </div>
+        </section>
+
+        <!-- Budget Setup Section -->
+        <section id="budgetSection" class="section" style="display: none;">
+            <div class="budget-container">
+                <!-- Budget setup steps will be added dynamically -->
+            </div>
+        </section>
+
+        <!-- Success Section -->
+        <section id="successSection" class="section" style="display: none;">
+            <div class="success-container">
+                <div class="success-icon">🎉</div>
+                <h1>Your Budget is Ready!</h1>
+                <p>Start your journey to financial wellness</p>
+                
+                <div class="budget-summary" id="budgetSummary">
+                    <!-- Summary will be added dynamically -->
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="viewDashboard()">
+                        View Dashboard
+                    </button>
+                    <button class="btn btn-secondary" onclick="startOver()">
+                        Start Over
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Debug Panel -->
+    <div id="debugPanel" class="debug-panel" style="display: none;">
+        <div class="debug-header">
+            <h3>🐛 Debug Information</h3>
+            <button class="debug-close" onclick="toggleDebug()">✕</button>
+        </div>
+        <div class="debug-content">
+            <div class="debug-tabs">
+                <button class="debug-tab active" data-tab="profile">Profile Data</button>
+                <button class="debug-tab" data-tab="calculations">Calculations</button>
+                <button class="debug-tab" data-tab="state">App State</button>
+                <button class="debug-tab" data-tab="logs">Logs</button>
+            </div>
+            <div class="debug-tab-content">
+                <div id="debugProfile" class="debug-section active">
+                    <pre id="debugProfileContent">No profile data loaded</pre>
+                </div>
+                <div id="debugCalculations" class="debug-section">
+                    <pre id="debugCalculationsContent">No calculations available</pre>
+                </div>
+                <div id="debugState" class="debug-section">
+                    <pre id="debugStateContent">No state data</pre>
+                </div>
+                <div id="debugLogs" class="debug-section">
+                    <div id="debugLogsContent" class="debug-logs"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/api.js"></script>
+    <script src="/js/debug.js"></script>
+    <script src="/js/advisor-ui.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

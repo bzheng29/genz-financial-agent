@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyBuddy - Your Personal Finance Assistant</title>
+    
+    <!-- Modern fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/modern-design.css">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💰</text></svg>">
+</head>
+<body>
+    <!-- Modern Navigation -->
+    <nav class="nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="16" fill="url(#gradient)"/>
+                        <path d="M16 8v16M12 12h8M12 20h8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <defs>
+                            <linearGradient id="gradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop stop-color="#667EEA"/>
+                                <stop offset="1" stop-color="#764BA2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <span class="logo-text">MoneyBuddy</span>
+            </div>
+            <div class="nav-actions">
+                <button class="debug-toggle" id="debugToggle" title="Toggle Debug Mode">
+                    🐛 Debug
+                </button>
+                <div class="connection-status" id="connectionStatus">
+                    <div class="status-dot"></div>
+                    <span class="status-text">Connected</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main App Container -->
+    <main class="app" id="app">
+        
+        <!-- Landing Screen -->
+        <section class="screen screen-active" id="landingScreen">
+            <div class="landing-hero">
+                <div class="hero-content">
+                    <div class="hero-badge">AI-Powered Finance</div>
+                    <h1 class="hero-title">
+                        Your money,<br>
+                        <span class="gradient-text">simplified.</span>
+                    </h1>
+                    <p class="hero-description">
+                        Build a personalized budget in 2 minutes. Get your weekly safe-to-spend number. 
+                        Reach your financial goals with AI guidance.
+                    </p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-large" onclick="app.startFlow()">
+                            Get Started
+                            <svg class="btn-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M7 10h6m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <button class="btn btn-ghost" onclick="app.loadDemo()">
+                            Try Demo
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="floating-card card-1">
+                        <div class="card-label">Weekly Safe-to-Spend</div>
+                        <div class="card-value">¥531</div>
+                    </div>
+                    <div class="floating-card card-2">
+                        <div class="card-label">Savings Goal</div>
+                        <div class="progress-ring">
+                            <svg width="60" height="60">
+                                <circle cx="30" cy="30" r="25" stroke="#e5e7eb" stroke-width="5" fill="none"/>
+                                <circle cx="30" cy="30" r="25" stroke="url(#progress)" stroke-width="5" fill="none" 
+                                        stroke-dasharray="157" stroke-dashoffset="47" stroke-linecap="round"
+                                        transform="rotate(-90 30 30)"/>
+                            </svg>
+                            <span class="ring-value">70%</span>
+                        </div>
+                    </div>
+                    <div class="floating-card card-3">
+                        <div class="mini-chart">
+                            <svg width="100" height="40" viewBox="0 0 100 40">
+                                <path d="M0 30 L20 25 L40 20 L60 22 L80 15 L100 10" 
+                                      stroke="url(#chart)" stroke-width="2" fill="none"/>
+                                <path d="M0 30 L20 25 L40 20 L60 22 L80 15 L100 10 L100 40 L0 40" 
+                                      fill="url(#chartFill)" opacity="0.1"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M9 12l2 2 4-4m5 0a9 9 0 11-18 0 9 9 0 0118 0z" 
+                                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3>Smart Detection</h3>
+                    <p>AI analyzes your spending patterns automatically</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" 
+                                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3>2-Minute Setup</h3>
+                    <p>Answer only what matters, we'll estimate the rest</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" 
+                                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <h3>Adaptive Coaching</h3>
+                    <p>Personalized nudges based on your goals</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload Screen -->
+        <section class="screen" id="uploadScreen">
+            <div class="upload-container">
+                <div class="upload-header">
+                    <h2>Let's get your data</h2>
+                    <p>Choose how you'd like to share your financial information</p>
+                </div>
+                
+                <div class="upload-options">
+                    <div class="upload-card" id="fileUpload">
+                        <input type="file" id="fileInput" accept=".json,.csv,.xlsx" hidden>
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect width="48" height="48" rx="12" fill="url(#upload1)" opacity="0.1"/>
+                                <path d="M24 16v16m-8-8h16" stroke="url(#upload1)" stroke-width="2" stroke-linecap="round"/>
+                                <defs>
+                                    <linearGradient id="upload1" x1="0" y1="0" x2="48" y2="48">
+                                        <stop stop-color="#667EEA"/>
+                                        <stop offset="1" stop-color="#764BA2"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+                        <h3>Upload File</h3>
+                        <p>JSON, CSV, or Excel</p>
+                        <div class="upload-hint">Drag & drop or click</div>
+                    </div>
+                    
+                    <div class="upload-card" onclick="app.connectBank()">
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect width="48" height="48" rx="12" fill="#10B981" opacity="0.1"/>
+                                <path d="M16 24h16m-8-8v16" stroke="#10B981" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <h3>Connect Bank</h3>
+                        <p>Secure connection</p>
+                        <div class="upload-badge">Coming Soon</div>
+                    </div>
+                    
+                    <div class="upload-card" onclick="app.loadDemo()">
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                                <rect width="48" height="48" rx="12" fill="#F59E0B" opacity="0.1"/>
+                                <circle cx="24" cy="24" r="8" stroke="#F59E0B" stroke-width="2"/>
+                            </svg>
+                        </div>
+                        <h3>Try Demo</h3>
+                        <p>Sample data</p>
+                        <div class="upload-hint">Instant</div>
+                    </div>
+                </div>
+                
+                <div class="privacy-notice">
+                    <div class="notice-icon">🔒</div>
+                    <div class="notice-content">
+                        <h4>Your privacy matters</h4>
+                        <ul>
+                            <li>Processed locally on your device</li>
+                            <li>Encrypted AI analysis</li>
+                            <li>Never stored permanently</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing Screen -->
+        <section class="screen" id="processingScreen">
+            <div class="processing-container">
+                <div class="processing-animation">
+                    <div class="orbit-spinner">
+                        <div class="orbit"></div>
+                        <div class="orbit"></div>
+                        <div class="orbit"></div>
+                    </div>
+                </div>
+                
+                <h2 id="processingTitle">Analyzing your finances</h2>
+                <p id="processingSubtitle">This usually takes 10-15 seconds</p>
+                
+                <div class="processing-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+                
+                <div class="processing-steps" id="processingSteps">
+                    <div class="step-item" data-step="parse">
+                        <div class="step-icon">⏳</div>
+                        <span>Reading transactions</span>
+                    </div>
+                    <div class="step-item" data-step="analyze">
+                        <div class="step-icon">⏳</div>
+                        <span>Finding patterns</span>
+                    </div>
+                    <div class="step-item" data-step="ai">
+                        <div class="step-icon">⏳</div>
+                        <span>AI analysis</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advisor Flow Container -->
+        <section class="screen" id="advisorScreen">
+            <div class="advisor-container" id="advisorContainer">
+                <!-- Advisor flow content will be injected here -->
+            </div>
+        </section>
+
+        <!-- Success Screen -->
+        <section class="screen" id="successScreen">
+            <div class="success-container">
+                <div class="success-animation">
+                    <svg width="120" height="120" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="url(#success)" opacity="0.1"/>
+                        <path d="M40 60l15 15 25-30" stroke="url(#success)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        <defs>
+                            <linearGradient id="success" x1="0" y1="0" x2="120" y2="120">
+                                <stop stop-color="#10B981"/>
+                                <stop offset="1" stop-color="#34D399"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                
+                <h1>Your plan is ready!</h1>
+                <p>Here's your personalized budget to reach your goals</p>
+                
+                <div class="success-cards">
+                    <div class="result-card primary">
+                        <div class="result-label">Weekly Safe-to-Spend</div>
+                        <div class="result-value" id="weeklySafeAmount">¥0</div>
+                        <div class="result-note">Resets every payday</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label">Monthly Savings</div>
+                        <div class="result-value" id="monthlySavings">¥0</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label">Emergency Fund</div>
+                        <div class="result-progress">
+                            <div class="mini-progress">
+                                <div class="mini-progress-fill" style="width: 30%"></div>
+                            </div>
+                            <span>3 months goal</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="success-actions">
+                    <button class="btn btn-primary btn-large" onclick="app.goToDashboard()">
+                        View Dashboard
+                    </button>
+                    <button class="btn btn-ghost" onclick="app.adjustPlan()">
+                        Adjust Plan
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Debug Panel -->
+    <div id="debugPanel" class="debug-panel" style="display: none;">
+        <div class="debug-header">
+            <h3>🐛 Debug Information</h3>
+            <button class="debug-close" onclick="toggleDebug()">✕</button>
+        </div>
+        <div class="debug-content">
+            <div class="debug-tabs">
+                <button class="debug-tab active" data-tab="profile">Profile Data</button>
+                <button class="debug-tab" data-tab="calculations">Calculations</button>
+                <button class="debug-tab" data-tab="state">App State</button>
+                <button class="debug-tab" data-tab="logs">Logs</button>
+            </div>
+            <div class="debug-tab-content">
+                <div id="debugProfile" class="debug-section active">
+                    <pre id="debugProfileContent">No profile data loaded</pre>
+                </div>
+                <div id="debugCalculations" class="debug-section">
+                    <pre id="debugCalculationsContent">No calculations available</pre>
+                </div>
+                <div id="debugState" class="debug-section">
+                    <pre id="debugStateContent">No state data</pre>
+                </div>
+                <div id="debugLogs" class="debug-section">
+                    <div id="debugLogsContent" class="debug-logs"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/debug.js"></script>
+    <script src="/js/modern-app.js"></script>
+</body>
+</html>
