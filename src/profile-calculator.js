@@ -19,7 +19,8 @@ class ProfileCalculator {
 
     calculateCashflowVitals() {
         const now = new Date();
-        const threeMonthsAgo = new Date(now.setMonth(now.getMonth() - 3));
+        const threeMonthsAgo = new Date(now);
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
         
         const recentTransactions = this.transactions.filter(t => 
             new Date(t.occurred_date) >= threeMonthsAgo
@@ -31,9 +32,45 @@ class ProfileCalculator {
         const totalIncome = incomeTransactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
         const totalExpenses = expenseTransactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
 
-        const monthsDiff = 3;
-        const avgMonthlyIncome = totalIncome / monthsDiff;
-        const avgMonthlyExpenses = totalExpenses / monthsDiff;
+        // Calculate actual months covered by the data
+        let monthsDiff;
+        let avgMonthlyIncome;
+        let avgMonthlyExpenses;
+        
+        if (recentTransactions.length === 0) {
+            // No recent transactions, use all data
+            const allDates = this.transactions.map(t => new Date(t.occurred_date));
+            const minDate = new Date(Math.min(...allDates));
+            const maxDate = new Date(Math.max(...allDates));
+            monthsDiff = Math.max(1, (maxDate - minDate) / (1000 * 60 * 60 * 24 * 30.44));
+            
+            const allIncome = this.transactions.filter(t => t.direction === 'Income')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            const allExpenses = this.transactions.filter(t => t.direction === 'Expense')
+                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
+            
+            avgMonthlyIncome = allIncome / monthsDiff;
+            avgMonthlyExpenses = allExpenses / monthsDiff;
+        } else {
+            // Calculate based on actual date range in recent transactions
+            const dates = recentTransactions.map(t => new Date(t.occurred_date));
+            const minDate = new Date(Math.min(...dates));
+            const maxDate = new Date(Math.max(...dates));
+            
+            // Calculate months between min and max date (at least 1 month)
+            const daysDiff = Math.max(1, (maxDate - minDate) / (1000 * 60 * 60 * 24));
+            monthsDiff = Math.max(1, daysDiff / 30.44); // Average days per month
+            
+            avgMonthlyIncome = totalIncome / monthsDiff;
+            avgMonthlyExpenses = totalExpenses / monthsDiff;
+        }
+        
+        console.log('Income calculation:', {
+            totalIncome,
+            monthsDiff,
+            avgMonthlyIncome,
+            transactionCount: incomeTransactions.length
+        });
 
         this.profile.cashflowVitals.net_income_avg = new ProfileField(
             avgMonthlyIncome,
@@ -54,11 +91,21 @@ class ProfileCalculator {
         );
 
         const fixedCategories = ['房租', '贷款', '保险', '通讯'];
-        const fixedCosts = expenseTransactions
+        
+        // Use the correct transactions set and monthsDiff from above
+        const transactionsToUse = recentTransactions.length > 0 ? expenseTransactions : 
+            this.transactions.filter(t => t.direction === 'Expense');
+        const actualMonthsDiff = recentTransactions.length > 0 ? 
+            Math.max(1, (new Date(Math.max(...recentTransactions.map(t => new Date(t.occurred_date)))) - 
+                        new Date(Math.min(...recentTransactions.map(t => new Date(t.occurred_date))))) / (1000 * 60 * 60 * 24 * 30.44)) :
+            Math.max(1, (new Date(Math.max(...this.transactions.map(t => new Date(t.occurred_date)))) - 
+                        new Date(Math.min(...this.transactions.map(t => new Date(t.occurred_date))))) / (1000 * 60 * 60 * 24 * 30.44));
+        
+        const fixedCosts = transactionsToUse
             .filter(t => fixedCategories.some(cat => 
                 t.category1?.includes(cat) || t.category2?.includes(cat) || t.title?.includes(cat)
             ))
-            .reduce((sum, t) => sum + parseFloat(t.amount), 0) / monthsDiff;
+            .reduce((sum, t) => sum + parseFloat(t.amount), 0) / actualMonthsDiff;
 
         this.profile.cashflowVitals.fixed_costs_monthly = new ProfileField(
             fixedCosts,

@@ -209,10 +209,27 @@ class ModernFinanceApp {
         }
     }
     
-    // Advisor Flow
+    // Advisor Flow - Redirect to V2
     async startAdvisorFlow() {
-        this.showScreen('advisor');
-        await this.loadAdvisorState();
+        // Create redirect screen in the app container
+        const appContainer = document.getElementById('app');
+        if (appContainer) {
+            appContainer.innerHTML = `
+                <div class="screen active" id="redirecting">
+                    <div class="redirect-container">
+                        <div class="redirect-icon">🎯</div>
+                        <h2>Profile Complete!</h2>
+                        <p>Redirecting to your personalized budget setup...</p>
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Redirect to V2 advisor
+        setTimeout(() => {
+            window.location.href = `/advisor-v2.html?session=${this.sessionId}`;
+        }, 1500);
     }
     
     async loadAdvisorState() {

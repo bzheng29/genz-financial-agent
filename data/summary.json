@@ -1,0 +1,474 @@
+{
+  "statistics": {
+    "totalTransactions": 348,
+    "totalExpenses": 15658.729999999987,
+    "totalIncome": 6453.96,
+    "balance": -9204.769999999986,
+    "dateRange": {
+      "start": "2025-03-01T00:00:00.000Z",
+      "end": "2025-05-28T00:00:00.000Z"
+    },
+    "categoryBreakdown": {
+      "饮品": {
+        "total": 373.22,
+        "count": 42,
+        "subcategories": {
+          "其他饮品": {
+            "total": 210.47,
+            "count": 25
+          },
+          "饮料": {
+            "total": 28,
+            "count": 1
+          },
+          "咖啡": {
+            "total": 83.35000000000001,
+            "count": 11
+          },
+          "饮用水": {
+            "total": 2,
+            "count": 1
+          },
+          "奶茶": {
+            "total": 49.4,
+            "count": 4
+          }
+        }
+      },
+      "餐饮": {
+        "total": 1730.6500000000012,
+        "count": 78,
+        "subcategories": {
+          "外卖": {
+            "total": 416.89,
+            "count": 33
+          },
+          "中餐": {
+            "total": 735.9399999999999,
+            "count": 12
+          },
+          "其他餐饮": {
+            "total": 460.43,
+            "count": 25
+          },
+          "快餐": {
+            "total": 57.6,
+            "count": 5
+          },
+          "早餐": {
+            "total": 59.78999999999999,
+            "count": 3
+          }
+        }
+      },
+      "交通": {
+        "total": 316.31999999999994,
+        "count": 22,
+        "subcategories": {
+          "地铁": {
+            "total": 18.8,
+            "count": 5
+          },
+          "打车": {
+            "total": 253.51999999999998,
+            "count": 11
+          },
+          "其他交通": {
+            "total": 6,
+            "count": 2
+          },
+          "公交": {
+            "total": 38,
+            "count": 4
+          }
+        }
+      },
+      "人情支出": {
+        "total": 765.2,
+        "count": 11,
+        "subcategories": {
+          "其他人情支出": {
+            "total": 588.6,
+            "count": 8
+          },
+          "礼金支出": {
+            "total": 154.6,
+            "count": 2
+          },
+          "红包支出": {
+            "total": 22,
+            "count": 1
+          }
+        }
+      },
+      "旅行": {
+        "total": 4297.490000000001,
+        "count": 40,
+        "subcategories": {
+          "其他旅行": {
+            "total": 2682.69,
+            "count": 27
+          },
+          "门票": {
+            "total": 170,
+            "count": 7
+          },
+          "旅行住宿": {
+            "total": 1444.8,
+            "count": 6
+          }
+        }
+      },
+      "其他支出": {
+        "total": 583.8,
+        "count": 6,
+        "subcategories": {
+          "其他支出": {
+            "total": 583.8,
+            "count": 6
+          }
+        }
+      },
+      "其他收入": {
+        "total": 5012,
+        "count": 3,
+        "subcategories": {
+          "其他收入": {
+            "total": 5012,
+            "count": 3
+          }
+        }
+      },
+      "购物": {
+        "total": 648.83,
+        "count": 40,
+        "subcategories": {
+          "其他购物": {
+            "total": 22.48,
+            "count": 3
+          },
+          "网络购物": {
+            "total": 96.82999999999998,
+            "count": 16
+          },
+          "超市购物": {
+            "total": 529.52,
+            "count": 21
+          }
+        }
+      },
+      "日用品": {
+        "total": 160.31,
+        "count": 30,
+        "subcategories": {
+          "其他日用品": {
+            "total": 132.36,
+            "count": 25
+          },
+          "房屋清洁用品": {
+            "total": 7.3,
+            "count": 1
+          },
+          "洗漱用品": {
+            "total": 20.65,
+            "count": 4
+          }
+        }
+      },
+      "学习办公": {
+        "total": 148.98999999999998,
+        "count": 7,
+        "subcategories": {
+          "其他学习办公": {
+            "total": 142.98999999999998,
+            "count": 6
+          },
+          "文具": {
+            "total": 6,
+            "count": 1
+          }
+        }
+      },
+      "礼金红包": {
+        "total": 1054,
+        "count": 5,
+        "subcategories": {
+          "礼金收入": {
+            "total": 566,
+            "count": 2
+          },
+          "红包收入": {
+            "total": 488,
+            "count": 3
+          }
+        }
+      },
+      "报销": {
+        "total": 187.96,
+        "count": 1,
+        "subcategories": {
+          "其他报销": {
+            "total": 187.96,
+            "count": 1
+          }
+        }
+      },
+      "游戏": {
+        "total": 468,
+        "count": 1,
+        "subcategories": {
+          "其他游戏": {
+            "total": 468,
+            "count": 1
+          }
+        }
+      },
+      "通讯": {
+        "total": 220,
+        "count": 2,
+        "subcategories": {
+          "话费": {
+            "total": 220,
+            "count": 2
+          }
+        }
+      },
+      "医疗": {
+        "total": 1621.5,
+        "count": 5,
+        "subcategories": {
+          "门诊挂号费": {
+            "total": 1555,
+            "count": 2
+          },
+          "其他医疗": {
+            "total": 46.9,
+            "count": 2
+          },
+          "药品": {
+            "total": 19.6,
+            "count": 1
+          }
+        }
+      },
+      "做饭食材": {
+        "total": 242.39,
+        "count": 5,
+        "subcategories": {
+          "其他食材": {
+            "total": 242.39,
+            "count": 5
+          }
+        }
+      },
+      "美容护肤": {
+        "total": 3214.7200000000003,
+        "count": 19,
+        "subcategories": {
+          "其他美容用品": {
+            "total": 3097.71,
+            "count": 16
+          },
+          "护肤品": {
+            "total": 103.15,
+            "count": 1
+          },
+          "化妆品": {
+            "total": 13.860000000000001,
+            "count": 2
+          }
+        }
+      },
+      "休闲娱乐": {
+        "total": 167.5,
+        "count": 2,
+        "subcategories": {
+          "其他娱乐": {
+            "total": 167.5,
+            "count": 2
+          }
+        }
+      },
+      "服饰": {
+        "total": 483.0799999999999,
+        "count": 15,
+        "subcategories": {
+          "其他服饰": {
+            "total": 404.85999999999996,
+            "count": 12
+          },
+          "内衣": {
+            "total": 78.22,
+            "count": 3
+          }
+        }
+      },
+      "快递": {
+        "total": 13.4,
+        "count": 3,
+        "subcategories": {
+          "其他快递": {
+            "total": 13.4,
+            "count": 3
+          }
+        }
+      },
+      "宠物": {
+        "total": 50.89,
+        "count": 4,
+        "subcategories": {
+          "宠物玩具": {
+            "total": 19.939999999999998,
+            "count": 2
+          },
+          "其他宠物": {
+            "total": 30.95,
+            "count": 2
+          }
+        }
+      },
+      "生活费": {
+        "total": 200,
+        "count": 1,
+        "subcategories": {
+          "其他生活费": {
+            "total": 200,
+            "count": 1
+          }
+        }
+      },
+      "家居": {
+        "total": 10.2,
+        "count": 1,
+        "subcategories": {
+          "其他家具费用": {
+            "total": 10.2,
+            "count": 1
+          }
+        }
+      },
+      "运动": {
+        "total": 94,
+        "count": 1,
+        "subcategories": {
+          "其他运动": {
+            "total": 94,
+            "count": 1
+          }
+        }
+      },
+      "会员订阅": {
+        "total": 16.94,
+        "count": 2,
+        "subcategories": {
+          "其他会员订阅": {
+            "total": 16.94,
+            "count": 2
+          }
+        }
+      },
+      "美容医美": {
+        "total": 11.4,
+        "count": 1,
+        "subcategories": {
+          "美甲": {
+            "total": 11.4,
+            "count": 1
+          }
+        }
+      },
+      "零食": {
+        "total": 19.9,
+        "count": 1,
+        "subcategories": {
+          "其他零食": {
+            "total": 19.9,
+            "count": 1
+          }
+        }
+      }
+    },
+    "monthlyBreakdown": {
+      "2025-05": {
+        "expenses": 11944.68,
+        "income": 6253.96,
+        "transactionCount": 157
+      },
+      "2025-04": {
+        "expenses": 2276.8000000000006,
+        "income": 200,
+        "transactionCount": 116
+      },
+      "2025-03": {
+        "expenses": 1437.25,
+        "income": 0,
+        "transactionCount": 75
+      }
+    },
+    "dailyAverage": 175.9407865168538
+  },
+  "topCategories": [
+    {
+      "name": "其他收入",
+      "total": 5012,
+      "count": 3,
+      "average": 1670.6666666666667
+    },
+    {
+      "name": "旅行",
+      "total": 4297.490000000001,
+      "count": 40,
+      "average": 107.43725000000002
+    },
+    {
+      "name": "美容护肤",
+      "total": 3214.7200000000003,
+      "count": 19,
+      "average": 169.19578947368421
+    },
+    {
+      "name": "餐饮",
+      "total": 1730.6500000000012,
+      "count": 78,
+      "average": 22.18782051282053
+    },
+    {
+      "name": "医疗",
+      "total": 1621.5,
+      "count": 5,
+      "average": 324.3
+    },
+    {
+      "name": "礼金红包",
+      "total": 1054,
+      "count": 5,
+      "average": 210.8
+    },
+    {
+      "name": "人情支出",
+      "total": 765.2,
+      "count": 11,
+      "average": 69.56363636363636
+    },
+    {
+      "name": "购物",
+      "total": 648.83,
+      "count": 40,
+      "average": 16.220750000000002
+    },
+    {
+      "name": "其他支出",
+      "total": 583.8,
+      "count": 6,
+      "average": 97.3
+    },
+    {
+      "name": "服饰",
+      "total": 483.0799999999999,
+      "count": 15,
+      "average": 32.20533333333333
+    }
+  ],
+  "transactionCount": 348,
+  "generatedAt": "2025-08-13T03:52:03.401Z"
+}

@@ -14,6 +14,7 @@ const ProfileGenerator = require('./src/profile-generator');
 const BudgetAlgorithm = require('./src/budget-algorithm');
 const DEFAULT_BUDGET_CONFIG = require('./src/budget-config');
 const ProfileAdapter = require('./src/profile-adapter');
+const AdvisorAPIV2 = require('./src/advisor-api-v2');
 
 const app = express();
 const server = http.createServer(app);
@@ -59,6 +60,11 @@ const upload = multer({
 
 // Store active sessions
 const sessions = new Map();
+app.locals.sessions = sessions;
+
+// Initialize Advisor V2 API
+const advisorV2 = new AdvisorAPIV2();
+app.use('/api/advisor-v2', advisorV2.router);
 
 // API Routes
 

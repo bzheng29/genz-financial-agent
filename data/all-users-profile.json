@@ -1,0 +1,788 @@
+{
+  "generated_at": "2025-08-13T04:07:24.060Z",
+  "transaction_count": 13748,
+  "date_range": {
+    "start": "2025-05-26",
+    "end": "2025-05-28"
+  },
+  "profile": {
+    "identity_locale": {
+      "currency": {
+        "value": "CNY",
+        "source": "inferred",
+        "confidence": 0.95
+      },
+      "country_region": {
+        "value": "China",
+        "source": "inferred",
+        "confidence": 0.9
+      },
+      "student_status": {
+        "value": "student",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "living_situation": {
+        "value": "family",
+        "source": "keyword_match",
+        "confidence": 0.6
+      },
+      "pay_cycle": {
+        "value": "irregular",
+        "source": "calculated",
+        "confidence": 0.5
+      },
+      "timezone": {
+        "value": "Asia/Shanghai",
+        "source": "inferred",
+        "confidence": 0.9
+      },
+      "bank_connection": {
+        "value": "manual",
+        "source": "system",
+        "confidence": 1
+      }
+    },
+    "cashflow_vitals": {
+      "net_income_avg": {
+        "value": 71463.23333333326,
+        "source": "calculated",
+        "confidence": 0.8
+      },
+      "income_stability": {
+        "value": "irregular",
+        "source": "calculated",
+        "confidence": 0.7
+      },
+      "fixed_costs_monthly": {
+        "value": 2893.97,
+        "source": "estimated",
+        "confidence": 0.6
+      },
+      "discretionary_baseline": {
+        "value": 90755.24999999972,
+        "source": "calculated",
+        "confidence": 0.7
+      },
+      "savings_rate_current": {
+        "value": -0.31045316076285123,
+        "source": "calculated",
+        "confidence": 0.75
+      },
+      "emergency_fund_months": {
+        "value": 0,
+        "source": "estimated",
+        "confidence": 0.5
+      }
+    },
+    "obligations_sinking_funds": {
+      "debts": [
+        {
+          "type": "花呗",
+          "estimated_monthly": 42.68214285714287,
+          "confidence": 0.5
+        },
+        {
+          "type": "信用卡",
+          "estimated_monthly": 288.00000000000006,
+          "confidence": 0.5
+        },
+        {
+          "type": "贷款",
+          "estimated_monthly": 1423.99,
+          "confidence": 0.5
+        },
+        {
+          "type": "分期",
+          "estimated_monthly": 350.75,
+          "confidence": 0.5
+        }
+      ],
+      "irregulars": [
+        {
+          "name": "保险",
+          "annual_amount": 6979.139999999999,
+          "monthly_allocation": 581.5949999999999
+        },
+        {
+          "name": "年费",
+          "annual_amount": 211.48,
+          "monthly_allocation": 17.62333333333333
+        },
+        {
+          "name": "物业费",
+          "annual_amount": 10,
+          "monthly_allocation": 0.8333333333333334
+        }
+      ],
+      "goals": [
+        {
+          "name": "General Savings",
+          "detected_activity": true,
+          "monthly_contribution": 23390.186666666665
+        }
+      ]
+    },
+    "behavior_patterns": {
+      "top_merchants": [
+        {
+          "category": "其他支出",
+          "merchant": "NI 10.9萬支出",
+          "total_spend": 109000,
+          "transaction_count": 1,
+          "avg_transaction": 109000
+        },
+        {
+          "category": "其他支出",
+          "merchant": "招户家投资",
+          "total_spend": 77000,
+          "transaction_count": 1,
+          "avg_transaction": 77000
+        },
+        {
+          "category": "爱车养车",
+          "merchant": "货车购买",
+          "total_spend": 26180,
+          "transaction_count": 1,
+          "avg_transaction": 26180
+        },
+        {
+          "category": "其他支出",
+          "merchant": "其他支出",
+          "total_spend": 23141,
+          "transaction_count": 3,
+          "avg_transaction": 7713.666666666667
+        },
+        {
+          "category": "医疗",
+          "merchant": "医疗费用支付",
+          "total_spend": 15842,
+          "transaction_count": 1,
+          "avg_transaction": 15842
+        },
+        {
+          "category": "人情支出",
+          "merchant": "长辈人情支出",
+          "total_spend": 14983,
+          "transaction_count": 1,
+          "avg_transaction": 14983
+        },
+        {
+          "category": "住房租房",
+          "merchant": "房租支付",
+          "total_spend": 14856,
+          "transaction_count": 4,
+          "avg_transaction": 3714
+        },
+        {
+          "category": "学习办公",
+          "merchant": "24年学费支出",
+          "total_spend": 11477,
+          "transaction_count": 1,
+          "avg_transaction": 11477
+        },
+        {
+          "category": "购物",
+          "merchant": "快赎专区融通汇财宝货币E",
+          "total_spend": 10000,
+          "transaction_count": 1,
+          "avg_transaction": 10000
+        },
+        {
+          "category": "游戏",
+          "merchant": "雷神健身消费",
+          "total_spend": 10000,
+          "transaction_count": 1,
+          "avg_transaction": 10000
+        }
+      ],
+      "spend_cadence": {
+        "value": {
+          "weekday_vs_weekend": "weekday_heavy",
+          "peak_hours": [
+            21,
+            0,
+            12
+          ],
+          "weekday_total": 866849.609999999,
+          "weekend_total": 145649.8400000002
+        },
+        "source": "calculated",
+        "confidence": 0.75
+      },
+      "elasticity_by_category": {
+        "饮品": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "餐饮": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "交通": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "人情支出": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "旅行": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "其他支出": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "购物": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "日用品": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "学习办公": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "游戏": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "通讯": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "医疗": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "做饭食材": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "美容护肤": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "休闲娱乐": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "服饰": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "快递": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "宠物": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "家居": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "运动": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "会员订阅": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "美容医美": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "零食": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "数码产品": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "烟酒": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "水果": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "偶像消费": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "爱车养车": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "保险": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "保健品": {
+          "value": "moderate",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "住房租房": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "公益捐赠": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "党费": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "经营支出": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "母婴亲子": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "彩票": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        }
+      },
+      "overspend_triggers": [
+        {
+          "trigger": "Social Outings",
+          "frequency": "often",
+          "average_impact": "CNY 500"
+        },
+        {
+          "trigger": "Large Investment/Purchase Opportunities",
+          "frequency": "rarely",
+          "average_impact": "CNY 50000"
+        },
+        {
+          "trigger": "Lottery purchase",
+          "frequency": "sometimes",
+          "average_impact": "CNY 40"
+        }
+      ]
+    },
+    "preferences_guardrails": {
+      "min_savings_floor": {
+        "value": 0.1,
+        "source": "default",
+        "confidence": 0.5
+      },
+      "nudges_level": {
+        "value": "standard",
+        "source": "default",
+        "confidence": 1
+      },
+      "do_not_disturb": {
+        "value": [
+          "22:00",
+          "08:00"
+        ],
+        "source": "default",
+        "confidence": 1
+      },
+      "autofreeze_rules": []
+    },
+    "data_quality": {
+      "coverage_90d": {
+        "value": 0.14444444444444443,
+        "source": "calculated",
+        "confidence": 1
+      },
+      "category_confidence": {
+        "饮品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "餐饮": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "交通": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "人情支出": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "旅行": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "其他支出": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "其他收入": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "购物": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "日用品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "学习办公": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "礼金红包": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "报销": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "游戏": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "通讯": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "医疗": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "做饭食材": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "美容护肤": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "休闲娱乐": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "服饰": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "快递": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "宠物": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "生活费": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "家居": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "运动": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "会员订阅": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "美容医美": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "零食": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "数码产品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "零花钱": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "投资收入": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "烟酒": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "工资": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "水果": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "兼职": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "补贴": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "二手闲置": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "偶像消费": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "爱车养车": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "保险": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "保健品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "住房租房": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "公益捐赠": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "奖金": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "党费": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "经营收入": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "经营支出": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "母婴亲子": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "彩票": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "保险理赔": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        }
+      },
+      "income_confidence": {
+        "value": 0.8,
+        "source": "calculated",
+        "confidence": 1
+      },
+      "last_refresh": {
+        "value": "2025-08-13T04:07:24.060Z",
+        "source": "system",
+        "confidence": 1
+      }
+    },
+    "llm_inferences": {
+      "spending_archetype": {
+        "value": "Experience Seeker",
+        "source": "llm_inference",
+        "confidence": 0.75
+      },
+      "temptation_windows": [
+        {
+          "time_period": "Evening (18:00-24:00) Daily",
+          "risk_level": "high",
+          "typical_category": "餐饮, 饮品, 休闲娱乐"
+        },
+        {
+          "time_period": "Afternoon (12:00-18:00) Weekdays",
+          "risk_level": "medium",
+          "typical_category": "购物, 学习办公"
+        },
+        {
+          "time_period": "Night (0:00-06:00) Daily",
+          "risk_level": "low",
+          "typical_category": "彩票"
+        }
+      ],
+      "subscription_bloat_score": {
+        "value": 30,
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "merchant_dependency_index": {
+        "value": 65,
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "social_spend_detector": {
+        "value": {
+          "intensity": "medium",
+          "patterns": [
+            "Frequent dining out, travel expenses (likely with friends), purchases related to '人情支出' (social obligations)"
+          ],
+          "monthly_impact": "CNY 8000"
+        },
+        "source": "llm_inference",
+        "confidence": 0.65
+      },
+      "life_event_flags": [
+        {
+          "event": "Large purchase - Vehicle, Property, investment",
+          "confidence": "medium",
+          "evidence": "Significant 'Other Expenses' entries like 'NI 10.9萬支出', '招户家投资', '货车购买' indicate a potential major purchase or investment.  Could also represent debt repayment."
+        },
+        {
+          "event": "Job/Income changes",
+          "confidence": "medium",
+          "evidence": "Presence of both '工资', '兼职', '经营收入', '补贴' and '奖金' suggests multiple income streams, which is common among Gen Z but can also mean career transition."
+        }
+      ],
+      "end_of_cycle_squeeze": {
+        "value": "none",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "budget_adherence_style": {
+        "value": "rollercoaster",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "confidence_notes": {
+        "value": "The analysis is based on a limited 3-day transaction history, which limits the accuracy of some inferences. The large 'Other Expenses' category requires further investigation to understand the true nature of these transactions.  The income data suggests multiple sources, adding complexity.  More historical data would improve the confidence of the assessment.",
+        "source": "llm_inference",
+        "confidence": 1
+      },
+      "overspend_triggers": [
+        {
+          "trigger": "Social Outings",
+          "frequency": "often",
+          "average_impact": "CNY 500"
+        },
+        {
+          "trigger": "Large Investment/Purchase Opportunities",
+          "frequency": "rarely",
+          "average_impact": "CNY 50000"
+        },
+        {
+          "trigger": "Lottery purchase",
+          "frequency": "sometimes",
+          "average_impact": "CNY 40"
+        }
+      ]
+    }
+  }
+}

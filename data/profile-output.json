@@ -1,0 +1,550 @@
+{
+  "generated_at": "2025-08-13T04:07:07.951Z",
+  "transaction_count": 348,
+  "date_range": {
+    "start": "2025-03-08",
+    "end": "2025-05-28"
+  },
+  "profile": {
+    "identity_locale": {
+      "currency": {
+        "value": "CNY",
+        "source": "inferred",
+        "confidence": 0.95
+      },
+      "country_region": {
+        "value": "China",
+        "source": "inferred",
+        "confidence": 0.9
+      },
+      "student_status": {
+        "value": "worker",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "living_situation": {
+        "value": "unknown",
+        "source": "default",
+        "confidence": 0.2
+      },
+      "pay_cycle": {
+        "value": "irregular",
+        "source": "calculated",
+        "confidence": 0.5
+      },
+      "timezone": {
+        "value": "Asia/Shanghai",
+        "source": "inferred",
+        "confidence": 0.9
+      },
+      "bank_connection": {
+        "value": "manual",
+        "source": "system",
+        "confidence": 1
+      }
+    },
+    "cashflow_vitals": {
+      "net_income_avg": {
+        "value": 351.6666666666667,
+        "source": "calculated",
+        "confidence": 0.8
+      },
+      "income_stability": {
+        "value": "irregular",
+        "source": "calculated",
+        "confidence": 0.7
+      },
+      "fixed_costs_monthly": {
+        "value": 0,
+        "source": "estimated",
+        "confidence": 0.6
+      },
+      "discretionary_baseline": {
+        "value": 3285.533333333334,
+        "source": "calculated",
+        "confidence": 0.7
+      },
+      "savings_rate_current": {
+        "value": -8.34274881516588,
+        "source": "calculated",
+        "confidence": 0.75
+      },
+      "emergency_fund_months": {
+        "value": 0,
+        "source": "estimated",
+        "confidence": 0.5
+      }
+    },
+    "obligations_sinking_funds": {
+      "debts": [],
+      "irregulars": [],
+      "goals": []
+    },
+    "behavior_patterns": {
+      "top_merchants": [
+        {
+          "category": "美容护肤",
+          "merchant": "网络购物实付金额",
+          "total_spend": 1508.94,
+          "transaction_count": 1,
+          "avg_transaction": 1508.94
+        },
+        {
+          "category": "医疗",
+          "merchant": "协和挂号",
+          "total_spend": 900,
+          "transaction_count": 1,
+          "avg_transaction": 900
+        },
+        {
+          "category": "医疗",
+          "merchant": "北京协和医院门诊挂号费",
+          "total_spend": 655,
+          "transaction_count": 1,
+          "avg_transaction": 655
+        },
+        {
+          "category": "美容护肤",
+          "merchant": "日上优选官方商城购买馥蕾诗产品",
+          "total_spend": 654.25,
+          "transaction_count": 1,
+          "avg_transaction": 654.25
+        },
+        {
+          "category": "旅行",
+          "merchant": "高铁出行",
+          "total_spend": 585,
+          "transaction_count": 1,
+          "avg_transaction": 585
+        },
+        {
+          "category": "其他支出",
+          "merchant": "购买PVC阻燃塑料波纹软管",
+          "total_spend": 560,
+          "transaction_count": 1,
+          "avg_transaction": 560
+        },
+        {
+          "category": "旅行",
+          "merchant": "入住民宿费用",
+          "total_spend": 516,
+          "transaction_count": 1,
+          "avg_transaction": 516
+        },
+        {
+          "category": "旅行",
+          "merchant": "武当山南岩景区民宿住宿",
+          "total_spend": 516,
+          "transaction_count": 1,
+          "avg_transaction": 516
+        },
+        {
+          "category": "游戏",
+          "merchant": "剧本杀消费",
+          "total_spend": 468,
+          "transaction_count": 1,
+          "avg_transaction": 468
+        },
+        {
+          "category": "餐饮",
+          "merchant": "串串消费",
+          "total_spend": 333,
+          "transaction_count": 1,
+          "avg_transaction": 333
+        }
+      ],
+      "spend_cadence": {
+        "value": {
+          "weekday_vs_weekend": "weekday_heavy",
+          "peak_hours": [
+            21,
+            8,
+            0
+          ],
+          "weekday_total": 11769.73,
+          "weekend_total": 3889.000000000001
+        },
+        "source": "calculated",
+        "confidence": 0.75
+      },
+      "elasticity_by_category": {
+        "饮品": {
+          "value": "moderate",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "餐饮": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "交通": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "人情支出": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "旅行": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "其他支出": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "购物": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "日用品": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "学习办公": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "游戏": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "通讯": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "医疗": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "做饭食材": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "美容护肤": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "休闲娱乐": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "服饰": {
+          "value": "moderate",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "快递": {
+          "value": "elastic",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "宠物": {
+          "value": "rigid",
+          "source": "calculated",
+          "confidence": 0.7
+        },
+        "家居": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "运动": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "会员订阅": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "美容医美": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        },
+        "零食": {
+          "value": "unknown",
+          "source": "insufficient_data",
+          "confidence": 0.3
+        }
+      },
+      "overspend_triggers": [
+        {
+          "trigger": "Weekend Activities",
+          "frequency": "sometimes",
+          "average_impact": "CNY 300-500"
+        },
+        {
+          "trigger": "Impulse online shopping (京东商城购物, 拼多多购物, 淘宝购物支付)",
+          "frequency": "sometimes",
+          "average_impact": "CNY 100-300"
+        }
+      ]
+    },
+    "preferences_guardrails": {
+      "min_savings_floor": {
+        "value": 0.1,
+        "source": "default",
+        "confidence": 0.5
+      },
+      "nudges_level": {
+        "value": "standard",
+        "source": "default",
+        "confidence": 1
+      },
+      "do_not_disturb": {
+        "value": [
+          "22:00",
+          "08:00"
+        ],
+        "source": "default",
+        "confidence": 1
+      },
+      "autofreeze_rules": []
+    },
+    "data_quality": {
+      "coverage_90d": {
+        "value": 0.14444444444444443,
+        "source": "calculated",
+        "confidence": 1
+      },
+      "category_confidence": {
+        "饮品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "餐饮": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "交通": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "人情支出": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "旅行": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "其他支出": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "其他收入": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "购物": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "日用品": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "学习办公": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "礼金红包": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "报销": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "游戏": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "通讯": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "医疗": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "做饭食材": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "美容护肤": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "休闲娱乐": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "服饰": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "快递": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "宠物": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "生活费": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "家居": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "运动": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "会员订阅": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "美容医美": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        },
+        "零食": {
+          "value": 1,
+          "source": "calculated",
+          "confidence": 1
+        }
+      },
+      "income_confidence": {
+        "value": 0.6,
+        "source": "calculated",
+        "confidence": 1
+      },
+      "last_refresh": {
+        "value": "2025-08-13T04:07:07.951Z",
+        "source": "system",
+        "confidence": 1
+      }
+    },
+    "llm_inferences": {
+      "spending_archetype": {
+        "value": "Experience Seeker",
+        "source": "llm_inference",
+        "confidence": 0.75
+      },
+      "temptation_windows": [
+        {
+          "time_period": "Afternoons (12:00-18:00) weekdays",
+          "risk_level": "medium",
+          "typical_category": "dining, drinks, transport"
+        },
+        {
+          "time_period": "Morning (6:00-12:00) weekdays",
+          "risk_level": "medium",
+          "typical_category": "transport, drinks"
+        }
+      ],
+      "subscription_bloat_score": {
+        "value": 10,
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "merchant_dependency_index": {
+        "value": 40,
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "social_spend_detector": {
+        "value": {
+          "intensity": "medium",
+          "patterns": [
+            "Frequent dining out, '人情支出' suggests socializing, travel related expenses."
+          ],
+          "monthly_impact": "CNY 1000"
+        },
+        "source": "llm_inference",
+        "confidence": 0.65
+      },
+      "life_event_flags": [
+        {
+          "event": "Travel/Vacation",
+          "confidence": "high",
+          "evidence": "Significant spending on '旅行' category and related merchants like 高铁出行, as well as expenses at scenic destinations."
+        }
+      ],
+      "end_of_cycle_squeeze": {
+        "value": "none",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "budget_adherence_style": {
+        "value": "rollercoaster",
+        "source": "llm_inference",
+        "confidence": 0.7
+      },
+      "confidence_notes": {
+        "value": "Data set is relatively small (3 months) and income information is sparse and irregular, limiting the certainty of some inferences, especially related to income stability. The high travel expenses in this period might skew the spending archetype. Further data collection over a longer period would improve accuracy.",
+        "source": "llm_inference",
+        "confidence": 1
+      },
+      "overspend_triggers": [
+        {
+          "trigger": "Weekend Activities",
+          "frequency": "sometimes",
+          "average_impact": "CNY 300-500"
+        },
+        {
+          "trigger": "Impulse online shopping (京东商城购物, 拼多多购物, 淘宝购物支付)",
+          "frequency": "sometimes",
+          "average_impact": "CNY 100-300"
+        }
+      ]
+    }
+  }
+}

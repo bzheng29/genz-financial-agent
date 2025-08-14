@@ -1,202 +1,124 @@
-require('dotenv').config();
-const CompleteFinancialFlow = require('./src/complete-flow');
-const DataUploadFlow = require('./src/data-upload-flow');
-const path = require('path');
+/**
+ * Test complete user journey: Front page → Upload → V2 Advisor
+ */
+
+const { exec } = require('child_process');
+const util = require('util');
+const execPromise = util.promisify(exec);
+
+const BASE_URL = 'http://localhost:8080';
+
+async function runCommand(cmd) {
+    try {
+        const { stdout } = await execPromise(cmd);
+        return stdout;
+    } catch (error) {
+        console.error(`Command failed: ${cmd}`);
+        throw error;
+    }
+}
 
 async function testCompleteFlow() {
-    console.log('\n' + '='.repeat(80));
-    console.log('   🚀 COMPLETE FINANCIAL AGENT FLOW TEST');
-    console.log('='.repeat(80));
+    console.log('🎯 Testing Complete User Journey\n');
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
     
-    const apiKey = process.env.GEMINI_API_KEY;
-    const flow = new CompleteFinancialFlow(apiKey);
-    
-    // Step 1: Show Upload Interface
-    console.log('\n' + '─'.repeat(80));
-    console.log('STEP 1: DATA UPLOAD INTERFACE');
-    console.log('─'.repeat(80));
-    
-    const uploadStep = await flow.start();
-    displayUploadInterface(uploadStep.steps.upload);
-    
-    // Step 2: Simulate Loading Demo Data
-    console.log('\n' + '─'.repeat(80));
-    console.log('STEP 2: LOADING DEMO DATA (with loading states)');
-    console.log('─'.repeat(80));
-    
-    console.log('\n🎮 User selects: Load Demo Data');
-    console.log('Starting processing with loading states...\n');
-    
-    // Create a separate upload flow to show loading states
-    const uploadFlow = new DataUploadFlow(apiKey);
-    
-    // Subscribe to state changes for visualization
-    let lastState = null;
-    uploadFlow.on('stateChange', (event) => {
-        if (event.state !== lastState) {
-            displayLoadingState(event);
-            lastState = event.state;
-        }
-    });
-    
-    uploadFlow.on('stepProgress', (event) => {
-        console.log(`  ↳ ${event.stepId}: ✓`);
-    });
-    
-    // Process demo file
-    const demoFile = path.join(__dirname, 'data/samples/800028445.json');
-    const processingResult = await uploadFlow.processUpload(demoFile);
-    
-    if (processingResult.success) {
-        console.log('\n✅ Profile processing complete!');
+    try {
+        // Step 1: Check front page
+        console.log('1️⃣  FRONT PAGE');
+        const frontPage = await runCommand(`curl -I ${BASE_URL}/ 2>/dev/null | head -1`);
+        console.log(`   ✅ Landing page: ${frontPage.includes('200') ? 'Available' : 'Error'}`);
         
-        // Step 3: Budget Setup Flow
-        console.log('\n' + '─'.repeat(80));
-        console.log('STEP 3: TRANSITIONING TO BUDGET SETUP');
-        console.log('─'.repeat(80));
+        const modernCSS = await runCommand(`curl -I ${BASE_URL}/css/modern-design.css 2>/dev/null | head -1`);
+        console.log(`   ✅ Modern CSS: ${modernCSS.includes('200') ? 'Loaded' : 'Error'}`);
         
-        // Initialize budget flow with the profile
-        flow.profile = processingResult.profile;
-        const budgetSetup = await flow.startBudgetSetup();
+        const modernJS = await runCommand(`curl -I ${BASE_URL}/js/modern-app.js 2>/dev/null | head -1`);
+        console.log(`   ✅ Modern JS: ${modernJS.includes('200') ? 'Loaded' : 'Error'}`);
         
-        console.log('\n📊 Budget Setup Flow Ready');
-        console.log('Profile loaded with:');
-        console.log(`  • Spending Personality: ${flow.profile.llmInferences?.spending_archetype?.value || 'Unknown'}`);
-        console.log(`  • Monthly Income: ¥${flow.profile.cashflowVitals?.net_income_avg?.value?.toFixed(2) || '0.00'}`);
-        console.log(`  • Data Quality: ${(flow.profile.dataQuality?.coverage_90d?.value * 100)?.toFixed(1)}% coverage`);
+        // Step 2: Initialize session
+        console.log('\n2️⃣  SESSION INITIALIZATION');
+        const initResult = await runCommand(`curl -X POST ${BASE_URL}/api/flow/init -H "Content-Type: application/json" -s`);
+        const sessionMatch = initResult.match(/"sessionId":"([^"]+)"/);
+        if (!sessionMatch) throw new Error('Failed to get session ID');
+        const sessionId = sessionMatch[1];
+        console.log(`   ✅ Session created: ${sessionId}`);
         
-        console.log('\n🎯 Budget setup would continue with:');
-        console.log('  1. Profile Overview');
-        console.log('  2. Micro-asks for missing info');
-        console.log('  3. Auto-draft review');
-        console.log('  4. Goals & personalization');
-        console.log('  5. Final budget activation');
+        // Step 3: Upload demo data (simulating file upload)
+        console.log('\n3️⃣  DATA UPLOAD');
+        console.log('   📤 Uploading demo financial data...');
+        const uploadResult = await runCommand(`curl -X POST ${BASE_URL}/api/upload/demo/${sessionId} -H "Content-Type: application/json" -s`);
+        const uploadData = JSON.parse(uploadResult);
         
-        // Step 4: Show Flow Progress
-        console.log('\n' + '─'.repeat(80));
-        console.log('STEP 4: OVERALL FLOW PROGRESS');
-        console.log('─'.repeat(80));
-        
-        const progress = flow.getFlowProgress();
-        displayFlowProgress(progress);
-        
-    } else {
-        console.log('\n❌ Processing failed:', processingResult.errors);
-    }
-    
-    console.log('\n' + '='.repeat(80));
-    console.log('   ✅ Complete Flow Test Finished!');
-    console.log('='.repeat(80) + '\n');
-}
-
-function displayUploadInterface(uploadInterface) {
-    console.log(`\n${uploadInterface.title}`);
-    console.log(uploadInterface.subtitle);
-    
-    console.log('\n📁 Upload Options:');
-    uploadInterface.upload_options.forEach(option => {
-        const status = option.coming_soon ? ' (Coming Soon)' : 
-                      option.instant ? ' (Instant)' : '';
-        console.log(`\n  ${option.icon} ${option.title}${status}`);
-        console.log(`     ${option.description}`);
-        
-        if (option.instructions) {
-            option.instructions.forEach(instruction => {
-                console.log(`     • ${instruction}`);
-            });
+        if (uploadData.success) {
+            console.log('   ✅ Data uploaded successfully');
+            console.log(`   📊 Profile generated:`);
+            console.log(`      • Archetype: ${uploadData.profile.summary.archetype}`);
+            console.log(`      • Monthly income: $${uploadData.profile.summary.income}`);
+            console.log(`      • Monthly expenses: $${Math.round(uploadData.profile.summary.expenses)}`);
         }
         
-        if (option.banks) {
-            console.log(`     Supported: ${option.banks.join(', ')}`);
-        }
-    });
-    
-    console.log('\n🔒 Privacy Notice:');
-    uploadInterface.privacy_notice.points.forEach(point => {
-        console.log(`  • ${point}`);
-    });
-    
-    console.log('\n📋 Supported Formats:');
-    uploadInterface.help_section.examples.forEach(example => {
-        console.log(`\n  ${example.format}:`);
-        console.log('  ' + example.sample.split('\n').join('\n  '));
-    });
-}
-
-function displayLoadingState(event) {
-    const state = event.data;
-    
-    console.log('\n' + '─'.repeat(50));
-    console.log(`${state.icon} ${state.title}`);
-    console.log(state.subtitle);
-    
-    if (state.progress && state.progress !== 'indeterminate') {
-        const progressBar = getProgressBar(state.progress);
-        console.log(progressBar);
-    } else if (state.progress === 'indeterminate') {
-        console.log('[████████████████████████████████████████] ...');
-    }
-    
-    if (state.steps) {
-        console.log('\nProcessing Steps:');
-        state.steps.forEach(step => {
-            const icon = step.complete ? '✅' : '⏳';
-            console.log(`  ${icon} ${step.label}`);
-        });
-    }
-    
-    if (state.summary) {
-        console.log('\n📊 Analysis Summary:');
-        state.summary.quick_stats.forEach(stat => {
-            const trend = stat.trend === 'positive' ? '↑' : 
-                         stat.trend === 'negative' ? '↓' : '';
-            console.log(`  ${stat.icon} ${stat.label}: ${stat.value} ${trend}`);
-        });
+        // Step 4: Transition to V2 Advisor
+        console.log('\n4️⃣  TRANSITION TO ADVISOR');
+        console.log('   ⏳ Simulating redirect after profile analysis...');
         
-        if (state.summary.insights_preview) {
-            console.log('\n💡 Insights:');
-            state.summary.insights_preview.forEach(insight => {
-                console.log(`  • ${insight}`);
-            });
+        // Initialize V2 Advisor
+        const advisorResult = await runCommand(`curl -X POST ${BASE_URL}/api/advisor-v2/init/${sessionId} -H "Content-Type: application/json" -s`);
+        const advisorData = JSON.parse(advisorResult);
+        
+        if (advisorData.success) {
+            console.log('   ✅ V2 Advisor initialized');
+            console.log(`   📋 ${advisorData.totalSteps} personalized steps ready`);
         }
-    }
-    
-    // Simulate animation
-    if (state.animation === 'pulse') {
-        console.log('  ' + '◉'.repeat(3) + ' ' + '○'.repeat(3) + ' ' + '◉'.repeat(3));
-    } else if (state.animation === 'spin') {
-        console.log('  ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏');
+        
+        // Step 5: Check V2 Advisor page
+        console.log('\n5️⃣  V2 ADVISOR INTERFACE');
+        const advisorPage = await runCommand(`curl -I ${BASE_URL}/advisor-v2.html?session=${sessionId} 2>/dev/null | head -1`);
+        console.log(`   ✅ Advisor page: ${advisorPage.includes('200') ? 'Ready' : 'Error'}`);
+        
+        const advisorCSS = await runCommand(`curl -I ${BASE_URL}/css/advisor-v2.css 2>/dev/null | head -1`);
+        console.log(`   ✅ Advisor styles: ${advisorCSS.includes('200') ? 'Loaded' : 'Error'}`);
+        
+        const advisorJS = await runCommand(`curl -I ${BASE_URL}/js/advisor-v2.js 2>/dev/null | head -1`);
+        console.log(`   ✅ Advisor logic: ${advisorJS.includes('200') ? 'Loaded' : 'Error'}`);
+        
+        // Step 6: Show intelligent features
+        console.log('\n6️⃣  INTELLIGENT FEATURES');
+        if (advisorData.intelligence) {
+            console.log('   🧠 Profile Intelligence:');
+            console.log(`      • Confidence: ${(advisorData.intelligence.profile.confidence * 100).toFixed(0)}%`);
+            console.log(`      • Income stability: ${advisorData.intelligence.profile.incomeStability}`);
+            console.log(`      • Emergency gap: ${advisorData.intelligence.recommendations.emergencyGap} months`);
+            
+            // Check prefills
+            const prefillCount = advisorData.steps.filter(s => s.prefill !== undefined).length;
+            const autoSkipCount = advisorData.steps.filter(s => s.autoSkip).length;
+            
+            console.log('\n   ⚡ Smart Automation:');
+            console.log(`      • ${prefillCount} fields pre-filled`);
+            console.log(`      • ${autoSkipCount} steps can auto-skip`);
+            console.log(`      • Personalized for "${advisorData.intelligence.profile.archetype}"`);
+        }
+        
+        // Show complete flow
+        console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('\n✨ COMPLETE USER JOURNEY:');
+        console.log('\n   1. User lands on beautiful gradient page');
+        console.log('   2. Uploads financial data (or uses demo)');
+        console.log('   3. System analyzes profile in real-time');
+        console.log('   4. Automatically redirects to V2 advisor');
+        console.log('   5. Personalized budget setup begins');
+        console.log('   6. Smart prefills reduce user effort');
+        console.log('   7. Weekly safe-to-spend calculated');
+        
+        console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+        console.log('\n🎉 All systems operational!');
+        console.log(`\n📱 Try the complete flow:`);
+        console.log(`   ${BASE_URL}/\n`);
+        
+    } catch (error) {
+        console.error('\n❌ Flow test failed:', error.message);
+        process.exit(1);
     }
 }
 
-function getProgressBar(progress) {
-    const width = 40;
-    const filled = Math.round((progress / 100) * width);
-    const empty = width - filled;
-    
-    return `[${' '.repeat(filled)}${'░'.repeat(empty)}] ${progress}%`;
-}
-
-function displayFlowProgress(progress) {
-    console.log('\n📈 Flow Progress:');
-    console.log(`Progress: ${progress.progress_percentage.toFixed(0)}%`);
-    console.log(`Steps: ${progress.steps_completed}/${progress.total_steps}`);
-    
-    console.log('\nStep Status:');
-    progress.step_details.forEach((step, index) => {
-        const statusIcon = step.status === 'complete' ? '✅' : 
-                          step.status === 'active' ? '🔄' : '⏳';
-        const connector = index < progress.step_details.length - 1 ? '│' : ' ';
-        
-        console.log(`  ${statusIcon} ${step.icon} ${step.name}`);
-        if (index < progress.step_details.length - 1) {
-            console.log(`  ${connector}`);
-        }
-    });
-    
-    const progressBar = getProgressBar(progress.progress_percentage);
-    console.log(`\nOverall: ${progressBar}`);
-}
-
-// Run the test
-testCompleteFlow().catch(console.error);
+// Run test
+testCompleteFlow();

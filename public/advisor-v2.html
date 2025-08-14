@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Advisor - Personalized Budget Setup</title>
+    <link rel="stylesheet" href="/css/advisor-v2.css">
+    <style>
+        /* Page-specific overrides - Claude-inspired minimalist style */
+        body {
+            background: #FFFFFF;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* Loading state */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 2px solid #E5E5E5;
+            border-top-color: #0F0F0F;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: var(--space-lg);
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: var(--secondary);
+            font-size: 16px;
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #F0F0F0;
+            z-index: 50;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: #0F0F0F;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Navigation */
+        .nav-container {
+            position: fixed;
+            bottom: var(--space-lg);
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: var(--space-sm);
+            padding: var(--space-sm);
+            background: white;
+            border: 1px solid #E5E5E5;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            z-index: 40;
+        }
+        
+        .nav-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: transparent;
+            color: var(--secondary);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: #F7F7F7;
+            color: #0F0F0F;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            padding: 0 var(--space-md);
+            font-size: 14px;
+            color: var(--secondary);
+        }
+        
+        /* Debug mode indicator */
+        .debug-indicator {
+            position: fixed;
+            top: var(--space-md);
+            right: var(--space-md);
+            padding: var(--space-xs) var(--space-sm);
+            background: var(--warning);
+            color: white;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+    </div>
+    
+    <!-- Main container -->
+    <div id="advisor-container">
+        <div class="loading-container">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">Analyzing your financial profile...</div>
+        </div>
+    </div>
+    
+    <!-- Navigation (hidden initially) -->
+    <div class="nav-container" id="nav-container" style="display: none;">
+        <button class="nav-btn" id="back-btn" onclick="advisor.goBack()" disabled>
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"/>
+            </svg>
+        </button>
+        <div class="step-indicator">
+            <span id="current-step">1</span>
+            <span style="margin: 0 4px;">/</span>
+            <span id="total-steps">12</span>
+        </div>
+        <button class="nav-btn" id="skip-btn" onclick="advisor.skipStep()">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"/>
+            </svg>
+        </button>
+    </div>
+    
+    <!-- Debug indicator (if in debug mode) -->
+    <script>
+        if (new URLSearchParams(window.location.search).get('debug') === 'true') {
+            document.write('<div class="debug-indicator" onclick="toggleDebug()">Debug Mode</div>');
+        }
+    </script>
+    
+    <!-- Scripts -->
+    <script src="/js/advisor-v2.js"></script>
+    <script>
+        // Enhanced advisor class with navigation
+        class EnhancedAdvisor extends AdvisorV2 {
+            constructor(containerId, sessionId) {
+                super(containerId, sessionId);
+                this.history = [];
+                this.setupNavigation();
+            }
+            
+            setupNavigation() {
+                // Show navigation after loading
+                setTimeout(() => {
+                    document.getElementById('nav-container').style.display = 'flex';
+                }, 2000);
+            }
+            
+            render() {
+                super.render();
+                this.updateProgress();
+                this.updateNavigation();
+            }
+            
+            updateProgress() {
+                const progress = ((this.currentStep + 1) / this.steps.length) * 100;
+                document.getElementById('progress-bar').style.width = `${progress}%`;
+                document.getElementById('current-step').textContent = this.currentStep + 1;
+                document.getElementById('total-steps').textContent = this.steps.length;
+            }
+            
+            updateNavigation() {
+                const backBtn = document.getElementById('back-btn');
+                const skipBtn = document.getElementById('skip-btn');
+                
+                backBtn.disabled = this.currentStep === 0;
+                skipBtn.disabled = this.currentStep >= this.steps.length - 1;
+            }
+            
+            goBack() {
+                if (this.currentStep > 0) {
+                    this.currentStep--;
+                    this.render();
+                }
+            }
+            
+            skipStep() {
+                const step = this.steps[this.currentStep];
+                if (step && step.skippable !== false) {
+                    this.submitResponse(this.sessionId, step.id, null);
+                }
+            }
+            
+            advance() {
+                // Store in history for back navigation
+                this.history.push(this.currentStep);
+                super.advance();
+            }
+        }
+        
+        // Get session ID from URL or localStorage
+        const urlParams = new URLSearchParams(window.location.search);
+        const sessionId = urlParams.get('session') || localStorage.getItem('sessionId');
+        
+        if (!sessionId) {
+            // Redirect to upload if no session
+            window.location.href = '/';
+        } else {
+            // Initialize enhanced advisor
+            window.advisor = new EnhancedAdvisor('advisor-container', sessionId);
+        }
+        
+        // Debug helper
+        function toggleDebug() {
+            if (window.debugPanel) {
+                window.debugPanel.toggle();
+            } else {
+                console.log('Advisor Intelligence:', advisor.intelligence);
+                console.log('Current Responses:', advisor.responses);
+                console.log('Steps:', advisor.steps);
+            }
+        }
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && !e.target.matches('input, textarea')) {
+                advisor.goBack();
+            } else if (e.key === 'ArrowRight' && !e.target.matches('input, textarea')) {
+                advisor.skipStep();
+            } else if (e.key === 'Enter' && !e.target.matches('input, textarea')) {
+                const primaryBtn = document.querySelector('.primary-btn');
+                if (primaryBtn) primaryBtn.click();
+            }
+        });
+        
+        // Auto-save responses
+        window.addEventListener('beforeunload', () => {
+            if (advisor && advisor.responses) {
+                localStorage.setItem(`advisor_responses_${sessionId}`, JSON.stringify(advisor.responses));
+            }
+        });
+        
+        // Restore responses if available
+        const savedResponses = localStorage.getItem(`advisor_responses_${sessionId}`);
+        if (savedResponses && advisor) {
+            try {
+                advisor.responses = JSON.parse(savedResponses);
+            } catch (e) {
+                console.error('Failed to restore responses:', e);
+            }
+        }
+    </script>
+</body>
+</html>
