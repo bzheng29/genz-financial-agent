@@ -44,8 +44,10 @@ app.get('/', (req, res) => {
 app.use(express.static('public'));
 
 // File upload configuration
+// Use /tmp for App Engine (read-only filesystem)
+const uploadDir = process.env.GAE_APPLICATION ? '/tmp' : 'uploads/';
 const upload = multer({ 
-    dest: 'uploads/',
+    dest: uploadDir,
     limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
     fileFilter: (req, file, cb) => {
         const allowedTypes = ['.json', '.csv', '.xlsx'];
