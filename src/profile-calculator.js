@@ -14,52 +14,79 @@ class ProfileCalculator {
         this.identifyTopMerchants();
         this.analyzeSpendCadence();
         this.calculateCategoryElasticity();
+        this.calculateCategorySpending();  // Add category spending analysis
         return this.profile;
     }
 
     calculateCashflowVitals() {
+        // Handle empty transactions array
+        if (!this.transactions || this.transactions.length === 0) {
+            this.profile.cashflowVitals.net_income_avg = new ProfileField(0, 'calculated', 0.5);
+            this.profile.cashflowVitals.income_stability = new ProfileField('stable', 'calculated', 0.5);
+            this.profile.cashflowVitals.fixed_costs_monthly = new ProfileField(0, 'calculated', 0.5);
+            this.profile.cashflowVitals.discretionary_baseline = new ProfileField(0, 'calculated', 0.5);
+            this.profile.cashflowVitals.savings_rate_current = new ProfileField(0, 'calculated', 0.5);
+            this.profile.cashflowVitals.emergency_fund_months = new ProfileField(0, 'calculated', 0.5);
+            return;
+        }
+
         const now = new Date();
         const threeMonthsAgo = new Date(now);
         threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
         
-        const recentTransactions = this.transactions.filter(t => 
+        // Filter valid transactions
+        const validTransactions = this.transactions.filter(t => {
+            if (!t.occurred_date || !t.direction) return false;
+            const date = new Date(t.occurred_date);
+            return !isNaN(date.getTime());
+        });
+
+        const recentTransactions = validTransactions.filter(t => 
             new Date(t.occurred_date) >= threeMonthsAgo
         );
 
-        const incomeTransactions = recentTransactions.filter(t => t.direction === 'Income');
-        const expenseTransactions = recentTransactions.filter(t => t.direction === 'Expense');
+        const transactionsToUse = recentTransactions.length > 0 ? recentTransactions : validTransactions;
+        const incomeTransactions = transactionsToUse.filter(t => t.direction === 'Income');
+        const expenseTransactions = transactionsToUse.filter(t => t.direction === 'Expense');
 
-        const totalIncome = incomeTransactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
-        const totalExpenses = expenseTransactions.reduce((sum, t) => sum + parseFloat(t.amount), 0);
+        // Parse amounts safely
+        const parseAmount = (t) => {
+            const amount = Math.abs(parseFloat(t.amount) || 0);
+            return isNaN(amount) ? 0 : amount;
+        };
+
+        const totalIncome = incomeTransactions.reduce((sum, t) => sum + parseAmount(t), 0);
+        const totalExpenses = expenseTransactions.reduce((sum, t) => sum + parseAmount(t), 0);
 
         // Calculate actual months covered by the data
-        let monthsDiff;
-        let avgMonthlyIncome;
-        let avgMonthlyExpenses;
+        let monthsDiff = 1;
+        let avgMonthlyIncome = 0;
+        let avgMonthlyExpenses = 0;
         
-        if (recentTransactions.length === 0) {
-            // No recent transactions, use all data
-            const allDates = this.transactions.map(t => new Date(t.occurred_date));
-            const minDate = new Date(Math.min(...allDates));
-            const maxDate = new Date(Math.max(...allDates));
-            monthsDiff = Math.max(1, (maxDate - minDate) / (1000 * 60 * 60 * 24 * 30.44));
+        if (transactionsToUse.length > 0) {
+            const dates = transactionsToUse
+                .map(t => new Date(t.occurred_date))
+                .filter(d => !isNaN(d.getTime()));
             
-            const allIncome = this.transactions.filter(t => t.direction === 'Income')
-                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
-            const allExpenses = this.transactions.filter(t => t.direction === 'Expense')
-                .reduce((sum, t) => sum + parseFloat(t.amount), 0);
-            
-            avgMonthlyIncome = allIncome / monthsDiff;
-            avgMonthlyExpenses = allExpenses / monthsDiff;
-        } else {
-            // Calculate based on actual date range in recent transactions
-            const dates = recentTransactions.map(t => new Date(t.occurred_date));
-            const minDate = new Date(Math.min(...dates));
-            const maxDate = new Date(Math.max(...dates));
-            
-            // Calculate months between min and max date (at least 1 month)
-            const daysDiff = Math.max(1, (maxDate - minDate) / (1000 * 60 * 60 * 24));
-            monthsDiff = Math.max(1, daysDiff / 30.44); // Average days per month
+            if (dates.length > 0) {
+                const minDate = new Date(Math.min(...dates));
+                const maxDate = new Date(Math.max(...dates));
+                const daysDiff = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+                
+                // For same-day or single transaction, use 1 month
+                if (dates.length === 1 || daysDiff === 0) {
+                    monthsDiff = 1;
+                } else if (daysDiff >= 25 && daysDiff <= 35) {
+                    // If it's roughly a month (25-35 days), treat as 1 month
+                    monthsDiff = 1;
+                } else if (daysDiff < 20) {
+                    // For partial months less than 20 days, use 0.5 months
+                    monthsDiff = daysDiff / 30.44;
+                } else {
+                    // For everything else, use actual calculation
+                    monthsDiff = daysDiff / 30.44;
+                }
+            }
             
             avgMonthlyIncome = totalIncome / monthsDiff;
             avgMonthlyExpenses = totalExpenses / monthsDiff;
@@ -78,7 +105,7 @@ class ProfileCalculator {
             incomeTransactions.length > 5 ? 0.8 : 0.5
         );
 
-        const incomeAmounts = incomeTransactions.map(t => parseFloat(t.amount));
+        const incomeAmounts = incomeTransactions.map(t => parseAmount(t));
         const incomeCV = this.calculateCV(incomeAmounts);
         let stability = 'irregular';
         if (incomeCV < 0.2) stability = 'stable';
@@ -92,20 +119,17 @@ class ProfileCalculator {
 
         const fixedCategories = ['房租', '贷款', '保险', '通讯'];
         
-        // Use the correct transactions set and monthsDiff from above
-        const transactionsToUse = recentTransactions.length > 0 ? expenseTransactions : 
-            this.transactions.filter(t => t.direction === 'Expense');
-        const actualMonthsDiff = recentTransactions.length > 0 ? 
-            Math.max(1, (new Date(Math.max(...recentTransactions.map(t => new Date(t.occurred_date)))) - 
-                        new Date(Math.min(...recentTransactions.map(t => new Date(t.occurred_date))))) / (1000 * 60 * 60 * 24 * 30.44)) :
-            Math.max(1, (new Date(Math.max(...this.transactions.map(t => new Date(t.occurred_date)))) - 
-                        new Date(Math.min(...this.transactions.map(t => new Date(t.occurred_date))))) / (1000 * 60 * 60 * 24 * 30.44));
-        
-        const fixedCosts = transactionsToUse
+        // Fixed costs are already monthly amounts, so we shouldn't divide by monthsDiff
+        // unless we have more than one month of data
+        const fixedExpenses = expenseTransactions
             .filter(t => fixedCategories.some(cat => 
                 t.category1?.includes(cat) || t.category2?.includes(cat) || t.title?.includes(cat)
-            ))
-            .reduce((sum, t) => sum + parseFloat(t.amount), 0) / actualMonthsDiff;
+            ));
+        
+        // For fixed costs, if we have less than a month of data, assume these are monthly amounts
+        const fixedCosts = monthsDiff <= 1 
+            ? fixedExpenses.reduce((sum, t) => sum + parseAmount(t), 0)
+            : fixedExpenses.reduce((sum, t) => sum + parseAmount(t), 0) / monthsDiff;
 
         this.profile.cashflowVitals.fixed_costs_monthly = new ProfileField(
             fixedCosts,
@@ -113,7 +137,11 @@ class ProfileCalculator {
             0.6
         );
 
-        const discretionary = avgMonthlyExpenses - fixedCosts;
+        // For discretionary, if we have less than a month of data, calculate from actual expenses
+        const discretionary = monthsDiff <= 1 
+            ? totalExpenses - fixedCosts
+            : avgMonthlyExpenses - fixedCosts;
+            
         this.profile.cashflowVitals.discretionary_baseline = new ProfileField(
             discretionary > 0 ? discretionary : 0,
             'calculated',
@@ -121,7 +149,7 @@ class ProfileCalculator {
         );
 
         const savingsRate = avgMonthlyIncome > 0 
-            ? (avgMonthlyIncome - avgMonthlyExpenses) / avgMonthlyIncome 
+            ? Math.max(0, (avgMonthlyIncome - avgMonthlyExpenses) / avgMonthlyIncome)
             : 0;
 
         this.profile.cashflowVitals.savings_rate_current = new ProfileField(
@@ -211,7 +239,8 @@ class ProfileCalculator {
         // Find recurring patterns
         expenseTransactions.forEach(transaction => {
             const amount = parseFloat(transaction.amount);
-            const title = (transaction.title || transaction.content || '').toLowerCase();
+            const merchant = transaction.merchant || '';
+            const title = (transaction.title || transaction.content || merchant || '').toLowerCase();
             
             // Check for bill keywords
             let billType = null;
@@ -223,7 +252,7 @@ class ProfileCalculator {
             }
 
             // Create a key for grouping similar transactions
-            const key = `${billType || 'other'}_${Math.round(amount / 10) * 10}`; // Round to nearest 10
+            const key = `${merchant || billType || 'other'}_${Math.round(amount / 10) * 10}`; // Use merchant if available
             
             if (!recurringPatterns.has(key)) {
                 recurringPatterns.set(key, []);
@@ -250,14 +279,26 @@ class ProfileCalculator {
                 const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
                 const avgAmount = transactions.reduce((sum, t) => sum + parseFloat(t.amount), 0) / transactions.length;
 
-                // Check if it's a monthly recurring bill (25-35 days)
-                if (avgInterval >= 25 && avgInterval <= 35) {
+                // Determine frequency based on average interval
+                let frequency = null;
+                if (avgInterval >= 6 && avgInterval <= 8) {
+                    frequency = 'weekly';
+                } else if (avgInterval >= 13 && avgInterval <= 15) {
+                    frequency = 'biweekly';
+                } else if (avgInterval >= 25 && avgInterval <= 35) {
+                    frequency = 'monthly';
+                } else if (avgInterval >= 85 && avgInterval <= 95) {
+                    frequency = 'quarterly';
+                }
+                
+                if (frequency) {
                     const latestTransaction = transactions[transactions.length - 1];
                     bills.push({
                         type: latestTransaction.billType || 'other',
-                        name: latestTransaction.title || latestTransaction.content,
+                        name: latestTransaction.title || latestTransaction.content || latestTransaction.merchant,
+                        merchant: latestTransaction.merchant,
                         amount: avgAmount,
-                        frequency: 'monthly',
+                        frequency: frequency,
                         confidence: Math.min(0.9, 0.5 + (transactions.length * 0.1)), // Higher confidence with more occurrences
                         lastSeen: latestTransaction.date,
                         occurrences: transactions.length
@@ -297,7 +338,11 @@ class ProfileCalculator {
         }
 
         // Store in profile
-        this.profile.obligationsSinkingFunds.recurring_bills = bills;
+        this.profile.obligationsSinkingFunds.recurring_bills = new ProfileField(
+            bills,
+            'detected',
+            bills.length > 0 ? 0.8 : 0.5
+        );
         
         // Also update fixed costs with high-confidence bills
         const highConfidenceBills = bills.filter(b => b.confidence >= 0.7);
@@ -325,7 +370,7 @@ class ProfileCalculator {
             .filter(t => t.direction === 'Expense')
             .forEach(t => {
                 const category = t.category1 || 'Unknown';
-                const merchant = t.title || t.content || 'Unknown';
+                const merchant = t.merchant || t.title || t.content || 'Unknown';
                 
                 if (!merchantSpending[category]) {
                     merchantSpending[category] = {};
@@ -359,9 +404,11 @@ class ProfileCalculator {
             });
         });
 
-        this.profile.behaviorPatterns.top_merchants = topMerchants
-            .sort((a, b) => b.total_spend - a.total_spend)
-            .slice(0, 10);
+        this.profile.behaviorPatterns.top_merchants = new ProfileField(
+            topMerchants.sort((a, b) => b.total_spend - a.total_spend).slice(0, 10),
+            'calculated',
+            0.75
+        );
     }
 
     analyzeSpendCadence() {
@@ -389,10 +436,17 @@ class ProfileCalculator {
             .sort((a, b) => b[1] - a[1])
             .slice(0, 3)
             .map(([hour]) => parseInt(hour));
+            
+        const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        const peakDays = Object.entries(spendByDay)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 2)
+            .map(([day]) => dayNames[parseInt(day)]);
 
         this.profile.behaviorPatterns.spend_cadence = new ProfileField({
             weekday_vs_weekend: weekdaySpend > weekendSpend ? 'weekday_heavy' : 'weekend_heavy',
             peak_hours: peakHours,
+            peak_days: peakDays,
             weekday_total: weekdaySpend,
             weekend_total: weekendSpend
         }, 'calculated', 0.75);
@@ -437,11 +491,183 @@ class ProfileCalculator {
         });
         
         this.profile.behaviorPatterns.elasticity_by_category = elasticity;
+        this.profile.behaviorPatterns.category_elasticity = new ProfileField(
+            elasticity,
+            'calculated',
+            0.7
+        );
     }
 
+    calculateCategorySpending() {
+        // Category mappings for Chinese to English and grouping
+        const categoryMappings = {
+            // Essentials
+            '做饭食材': 'groceries',
+            '生活费': 'groceries',
+            '日用品': 'household',
+            '交通': 'transport',
+            '通讯': 'phone',
+            
+            // Discretionary
+            '餐饮': 'dining',
+            '饮品': 'beverages',
+            '零食': 'snacks',
+            '购物': 'shopping',
+            '服饰': 'clothing',
+            '美容护肤': 'personal_care',
+            '游戏': 'entertainment',
+            '会员订阅': 'subscriptions',
+            
+            // Others
+            '快递': 'delivery',
+            '礼金红包': 'gifts',
+            '人情支出': 'social',
+            '零花钱': 'pocket_money',
+            '其他支出': 'other'
+        };
+        
+        // Group categories into higher-level buckets
+        const categoryGroups = {
+            groceries: ['groceries', 'household'],
+            transport: ['transport'],
+            dining_out: ['dining', 'beverages', 'snacks'],
+            shopping: ['shopping', 'clothing', 'delivery'],
+            entertainment: ['entertainment', 'subscriptions'],
+            personal_care: ['personal_care', 'phone'],
+            social: ['gifts', 'social', 'pocket_money']
+        };
+        
+        // Initialize spending tracking
+        const monthlySpending = {};
+        const categoryTotals = {};
+        const categoryDetails = {};
+        
+        // Get last 3 months of transactions
+        const now = new Date();
+        const threeMonthsAgo = new Date(now);
+        threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+        
+        const recentTransactions = this.transactions.filter(t => {
+            const date = new Date(t.occurred_date);
+            return date >= threeMonthsAgo && t.direction === 'Expense';
+        });
+        
+        // Calculate spending by category
+        recentTransactions.forEach(t => {
+            const chineseCategory = t.category1 || t.category2 || '其他支出';
+            const englishCategory = categoryMappings[chineseCategory] || 'other';
+            const amount = parseFloat(t.amount) || 0;
+            const month = t.occurred_date.substring(0, 7);
+            
+            // Track by detailed category
+            if (!categoryTotals[englishCategory]) {
+                categoryTotals[englishCategory] = 0;
+                categoryDetails[englishCategory] = [];
+            }
+            categoryTotals[englishCategory] += amount;
+            categoryDetails[englishCategory].push(t);
+            
+            // Track by month for variance calculation
+            if (!monthlySpending[month]) {
+                monthlySpending[month] = {};
+            }
+            if (!monthlySpending[month][englishCategory]) {
+                monthlySpending[month][englishCategory] = 0;
+            }
+            monthlySpending[month][englishCategory] += amount;
+        });
+        
+        // Calculate averages and confidence for each category
+        const categorySpending = {};
+        const months = Object.keys(monthlySpending).length || 1;
+        
+        Object.entries(categoryTotals).forEach(([category, total]) => {
+            const monthlyAvg = total / months;
+            const transactions = categoryDetails[category];
+            
+            // Calculate variance for confidence
+            const monthlyValues = Object.values(monthlySpending).map(m => m[category] || 0);
+            const variance = this.calculateCV(monthlyValues);
+            const confidence = Math.min(0.9, Math.max(0.3, 1 - variance));
+            
+            categorySpending[category] = new ProfileField({
+                total: Math.round(total),
+                monthly_avg: Math.round(monthlyAvg),
+                transaction_count: transactions.length,
+                confidence: confidence,
+                variance: variance
+            }, 'calculated', confidence);
+        });
+        
+        // Calculate grouped spending for budget allocation
+        const groupedSpending = {};
+        
+        Object.entries(categoryGroups).forEach(([group, categories]) => {
+            let groupTotal = 0;
+            let groupTransactions = 0;
+            let groupConfidence = 0;
+            
+            categories.forEach(cat => {
+                if (categorySpending[cat]) {
+                    groupTotal += categorySpending[cat].value.monthly_avg || 0;
+                    groupTransactions += categorySpending[cat].value.transaction_count || 0;
+                    groupConfidence += categorySpending[cat].confidence || 0;
+                }
+            });
+            
+            const avgConfidence = categories.length > 0 ? groupConfidence / categories.length : 0.5;
+            
+            groupedSpending[group] = new ProfileField({
+                monthly_avg: Math.round(groupTotal),
+                transaction_count: groupTransactions,
+                confidence: avgConfidence
+            }, 'calculated', avgConfidence);
+        });
+        
+        // Store in profile
+        this.profile.behaviorPatterns.category_spending = new ProfileField(
+            categorySpending,
+            'calculated',
+            0.75
+        );
+        
+        this.profile.behaviorPatterns.grouped_spending = new ProfileField(
+            groupedSpending,
+            'calculated',
+            0.75
+        );
+        
+        console.log('Category spending analysis:');
+        console.log('Detailed categories:', Object.keys(categorySpending));
+        console.log('Grouped spending:', groupedSpending);
+        
+        // Also calculate essential vs discretionary split
+        const essentialCategories = ['groceries', 'household', 'transport', 'phone'];
+        const essentialTotal = Object.entries(categorySpending)
+            .filter(([cat]) => essentialCategories.includes(cat))
+            .reduce((sum, [, data]) => sum + (data.value.monthly_avg || 0), 0);
+            
+        const discretionaryTotal = Object.entries(categorySpending)
+            .filter(([cat]) => !essentialCategories.includes(cat))
+            .reduce((sum, [, data]) => sum + (data.value.monthly_avg || 0), 0);
+            
+        this.profile.cashflowVitals.essential_spending = new ProfileField(
+            essentialTotal,
+            'calculated',
+            0.7
+        );
+        
+        this.profile.cashflowVitals.discretionary_spending = new ProfileField(
+            discretionaryTotal,
+            'calculated',
+            0.7
+        );
+    }
+    
     calculateDataQuality() {
         const now = new Date();
-        const ninetyDaysAgo = new Date(now.setDate(now.getDate() - 90));
+        const ninetyDaysAgo = new Date(now);
+        ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
         
         const recentTransactions = this.transactions.filter(t => 
             new Date(t.occurred_date) >= ninetyDaysAgo

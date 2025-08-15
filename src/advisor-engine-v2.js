@@ -494,23 +494,29 @@ class AdvisorEngineV2 {
     extractFixedBills() {
         const fixed = this.profile.cashflowVitals?.fixed_costs_monthly?.value || 0;
         const breakdown = this.profile.cashflowVitals?.fixed_breakdown || {};
-        const recurring = this.profile.behaviorPatterns?.recurring_transactions || [];
+        
+        // Get recurring bills from the profile (wrapped in ProfileField)
+        const recurringField = this.profile.obligationsSinkingFunds?.recurring_bills;
+        const recurring = recurringField?.value || [];
         
         const bills = [];
         
         // Add detected recurring charges
-        recurring.forEach(item => {
-            if (item.confidence > 0.6) {
-                bills.push({
-                    id: item.merchant_id,
-                    name: item.merchant_name,
-                    amount: item.amount,
-                    confidence: item.confidence,
-                    detected: true,
-                    category: item.category
-                });
-            }
-        });
+        if (Array.isArray(recurring)) {
+            recurring.forEach(item => {
+                if (item.confidence > 0.6) {
+                    bills.push({
+                        id: item.merchant || item.type || 'bill',
+                        name: item.name || item.merchant || 'Recurring Bill',
+                        amount: Math.round(item.amount),
+                        confidence: item.confidence,
+                        detected: true,
+                        category: item.type || 'other',
+                        frequency: item.frequency || 'monthly'
+                    });
+                }
+            });
+        }
         
         // Add standard categories if not detected
         const standards = ['rent', 'utilities', 'phone', 'internet', 'insurance'];
@@ -541,11 +547,21 @@ class AdvisorEngineV2 {
     }
     
     calculateEssentialBaselines() {
-        const groceries = this.profile.behaviorPatterns?.category_spending?.groceries || {};
-        const transport = this.profile.behaviorPatterns?.category_spending?.transport || {};
-        const living = this.intelligence.livingBudget;
+        // Get category spending data from profile
+        const categorySpending = this.profile.behaviorPatterns?.category_spending?.value || {};
+        const groupedSpending = this.profile.behaviorPatterns?.grouped_spending?.value || {};
         
-        // Adjust for life events
+        // Get grocery spending (includes groceries + household items)
+        const groceryGroup = groupedSpending.groceries || {};
+        const groceryMonthly = groceryGroup.monthly_avg || 400;
+        const groceryConfidence = groceryGroup.confidence || 0.5;
+        
+        // Get transport spending
+        const transportGroup = groupedSpending.transport || {};
+        const transportMonthly = transportGroup.monthly_avg || 150;
+        const transportConfidence = transportGroup.confidence || 0.5;
+        
+        // Adjust for life events and archetype
         let groceryMultiplier = 1.0;
         let groceryReason = null;
         
@@ -559,16 +575,20 @@ class AdvisorEngineV2 {
             groceryReason = 'convenience preferences';
         }
         
+        console.log('Essential baselines from category spending:');
+        console.log('  Groceries:', groceryMonthly, 'confidence:', groceryConfidence);
+        console.log('  Transport:', transportMonthly, 'confidence:', transportConfidence);
+        
         return {
             groceries: {
-                value: Math.round((groceries.avg || 400) * groceryMultiplier),
-                confidence: groceries.confidence || 0.5,
+                value: Math.round(groceryMonthly * groceryMultiplier),
+                confidence: groceryConfidence,
                 adjusted: groceryMultiplier !== 1.0,
                 reason: groceryReason
             },
             transport: {
-                value: Math.round(transport.avg || 150),
-                confidence: transport.confidence || 0.5
+                value: Math.round(transportMonthly),
+                confidence: transportConfidence
             }
         };
     }
@@ -674,6 +694,13 @@ class AdvisorEngineV2 {
         const sinking = this.calculateSinking();
         const debtMin = this.sumDebtMinimums();
         
+        console.log('\n=== SMART ALLOCATION DEBUG ===');
+        console.log('Income:', income);
+        console.log('Savings:', savings);
+        console.log('Essentials calculated:', essentials);
+        console.log('Sinking funds:', sinking);
+        console.log('Debt minimums:', debtMin);
+        
         // Calculate wants budget
         const monthlyWants = income - savings - essentials - sinking - debtMin;
         const weeklyWants = Math.round(monthlyWants / 4.33);
@@ -702,16 +729,41 @@ class AdvisorEngineV2 {
         const archetype = this.intelligence.archetype;
         const triggers = this.intelligence.overspendTriggers;
         
-        // Base allocation percentages by archetype
-        const allocations = {
-            'conscious_spender': { dining: 25, shopping: 20, entertainment: 30, personal: 25 },
-            'convenience_seeker': { dining: 35, shopping: 15, entertainment: 25, personal: 25 },
-            'social_spender': { dining: 30, shopping: 20, entertainment: 35, personal: 15 },
-            'minimalist': { dining: 20, shopping: 15, entertainment: 20, personal: 45 },
-            'balanced': { dining: 25, shopping: 25, entertainment: 25, personal: 25 }
-        };
+        // Get historical spending patterns
+        const groupedSpending = this.profile.behaviorPatterns?.grouped_spending?.value || {};
+        const diningSpend = groupedSpending.dining_out?.monthly_avg || 0;
+        const shoppingSpend = groupedSpending.shopping?.monthly_avg || 0;
+        const entertainmentSpend = groupedSpending.entertainment?.monthly_avg || 0;
+        const personalSpend = groupedSpending.personal_care?.monthly_avg || 0;
         
-        const base = allocations[archetype] || allocations.balanced;
+        const totalHistorical = diningSpend + shoppingSpend + entertainmentSpend + personalSpend;
+        
+        // Calculate percentages based on historical spending if available
+        let allocations;
+        if (totalHistorical > 0) {
+            // Use actual spending patterns
+            allocations = {
+                dining: Math.round((diningSpend / totalHistorical) * 100),
+                shopping: Math.round((shoppingSpend / totalHistorical) * 100),
+                entertainment: Math.round((entertainmentSpend / totalHistorical) * 100),
+                personal: Math.round((personalSpend / totalHistorical) * 100)
+            };
+            
+            console.log('Using historical spending patterns for wants allocation:', allocations);
+        } else {
+            // Fall back to archetype-based defaults
+            const defaults = {
+                'conscious_spender': { dining: 25, shopping: 20, entertainment: 30, personal: 25 },
+                'convenience_seeker': { dining: 35, shopping: 15, entertainment: 25, personal: 25 },
+                'social_spender': { dining: 30, shopping: 20, entertainment: 35, personal: 15 },
+                'minimalist': { dining: 20, shopping: 15, entertainment: 20, personal: 45 },
+                'balanced': { dining: 25, shopping: 25, entertainment: 25, personal: 25 }
+            };
+            allocations = defaults[archetype] || defaults.balanced;
+            console.log('Using archetype defaults for wants allocation:', allocations);
+        }
+        
+        const base = allocations;
         const categories = [];
         
         // Adjust for overspend triggers
@@ -861,19 +913,51 @@ class AdvisorEngineV2 {
         
         console.log('\nCalculating essentials sum:');
         
-        // Sum bills (as object)
+        // If no bills provided, use detected fixed costs
         let billTotal = 0;
-        Object.entries(bills).forEach(([key, val]) => {
-            console.log(`  - Bill ${key}: ${val || 0}`);
-            billTotal += val || 0;
-        });
+        if (Object.keys(bills).length === 0) {
+            // Use detected fixed costs from profile
+            const fixedCosts = this.profile.cashflowVitals?.fixed_costs_monthly?.value || 0;
+            const recurringBills = this.profile.obligationsSinkingFunds?.recurring_bills?.value || [];
+            
+            if (recurringBills.length > 0) {
+                billTotal = recurringBills.reduce((sum, bill) => sum + (bill.amount || 0), 0);
+                console.log(`  - Using detected recurring bills: ${billTotal}`);
+            } else if (fixedCosts > 0) {
+                billTotal = fixedCosts;
+                console.log(`  - Using detected fixed costs: ${billTotal}`);
+            }
+        } else {
+            // Use user-provided bills
+            Object.entries(bills).forEach(([key, val]) => {
+                console.log(`  - Bill ${key}: ${val || 0}`);
+                billTotal += val || 0;
+            });
+        }
         
-        // Sum essentials (groceries, transport, etc)
+        // If no essentials provided, use detected category spending
         let essentialTotal = 0;
-        Object.entries(essentials).forEach(([key, val]) => {
-            console.log(`  - Essential ${key}: ${val || 0}`);
-            essentialTotal += val || 0;
-        });
+        if (Object.keys(essentials).length === 0) {
+            // Use detected essential spending from profile
+            const groupedSpending = this.profile.behaviorPatterns?.grouped_spending?.value || {};
+            const groceries = groupedSpending.groceries?.value?.monthly_avg || groupedSpending.groceries?.monthly_avg || 0;
+            const transport = groupedSpending.transport?.value?.monthly_avg || groupedSpending.transport?.monthly_avg || 0;
+            
+            essentialTotal = groceries + transport;
+            console.log(`  - Using detected essentials (groceries: ${groceries}, transport: ${transport}): ${essentialTotal}`);
+            
+            // Alternative: use the pre-calculated essential spending
+            if (essentialTotal === 0) {
+                essentialTotal = this.profile.cashflowVitals?.essential_spending?.value || 0;
+                console.log(`  - Using pre-calculated essential spending: ${essentialTotal}`);
+            }
+        } else {
+            // Use user-provided essentials
+            Object.entries(essentials).forEach(([key, val]) => {
+                console.log(`  - Essential ${key}: ${val || 0}`);
+                essentialTotal += val || 0;
+            });
+        }
         
         const total = billTotal + essentialTotal;
         console.log(`  Total essentials: ${total}`);
